@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FNE Monitor - Understanding Ecosystem Health</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --forest-dark: #1a4d2e;
+            --forest-medium: #2d7a4f;
+            --forest-light: #52b788;
+            --earth: #8b6f47;
+            --warning: #f77f00;
+            --alert: #d62828;
+            --success: #52b788;
+            --excellent: #2d6a4f;
+            --sky: #457b9d;
+            --mist: #f1faee;
+            --cream: #fffef7;
+            --text-dark: #1b263b;
+            --text-medium: #415a77;
+            --text-light: #778da9;
+            --shadow: rgba(27, 38, 59, 0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fafafa;
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .demo-banner {
+            background: linear-gradient(135deg, var(--forest-dark), var(--forest-medium));
+            color: white;
+            padding: 0.75rem 2rem;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .demo-banner strong {
+            color: var(--forest-light);
+        }
+        
+        .hero {
+            background: linear-gradient(135deg, var(--forest-dark) 0%, var(--forest-medium) 100%);
+            color: white;
+            padding: 5rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(82, 183, 136, 0.15), transparent);
+            border-radius: 50%;
+            animation: pulse 8s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .hero h1 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.4rem;
+            opacity: 0.95;
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+        
+        .section {
+            margin-bottom: 5rem;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .section-number {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--forest-light), var(--forest-medium));
+            color: white;
+            border-radius: 50%;
+            font-weight: 800;
+            font-size: 1.5rem;
+            line-height: 50px;
+            margin-bottom: 1rem;
+        }
+        
+        .section-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2.8rem;
+            color: var(--forest-dark);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+        
+        .section-subtitle {
+            font-size: 1.3rem;
+            color: var(--text-medium);
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+        
+        /* The Problem Section - Visual Before/After */
+        .problem-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin: 3rem 0;
+        }
+        
+        .comparison-box {
+            background: white;
+            padding: 3rem;
+            border-radius: 24px;
+            box-shadow: 0 8px 30px var(--shadow);
+            position: relative;
+        }
+        
+        .comparison-box.problem {
+            border-top: 6px solid var(--alert);
+        }
+        
+        .comparison-box.solution {
+            border-top: 6px solid var(--success);
+        }
+        
+        .comparison-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .comparison-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 1rem;
+        }
+        
+        .comparison-box.problem .comparison-label {
+            color: var(--alert);
+        }
+        
+        .comparison-box.solution .comparison-label {
+            color: var(--success);
+        }
+        
+        .comparison-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2rem;
+            color: var(--forest-dark);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .comparison-list {
+            list-style: none;
+        }
+        
+        .comparison-list li {
+            padding: 0.75rem 0;
+            padding-left: 2rem;
+            position: relative;
+            color: var(--text-medium);
+            font-size: 1.05rem;
+        }
+        
+        .comparison-list li::before {
+            position: absolute;
+            left: 0;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        
+        .problem .comparison-list li::before {
+            content: '✗';
+            color: var(--alert);
+        }
+        
+        .solution .comparison-list li::before {
+            content: '✓';
+            color: var(--success);
+        }
+        
+        /* Visual FNE Scale */
+        .fne-scale-visual {
+            background: white;
+            padding: 4rem;
+            border-radius: 24px;
+            box-shadow: 0 8px 30px var(--shadow);
+            margin: 3rem 0;
+        }
+        
+        .scale-intro {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .scale-intro h3 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2.2rem;
+            color: var(--forest-dark);
+            margin-bottom: 1rem;
+        }
+        
+        .scale-intro p {
+            font-size: 1.2rem;
+            color: var(--text-medium);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .scale-container {
+            margin: 3rem 0;
+        }
+        
+        .scale-bar-wrapper {
+            position: relative;
+            height: 100px;
+            margin: 3rem 0;
+        }
+        
+        .scale-bar {
+            height: 60px;
+            background: linear-gradient(to right, 
+                #d62828 0%, 
+                #f77f00 30%, 
+                #ffd60a 50%, 
+                #95d5b2 70%, 
+                #52b788 85%, 
+                #2d6a4f 100%);
+            border-radius: 30px;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .scale-marker {
+            position: absolute;
+            top: -40px;
+            transform: translateX(-50%);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .scale-marker:hover {
+            transform: translateX(-50%) translateY(-5px);
+        }
+        
+        .marker-dot {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border: 4px solid;
+            border-radius: 50%;
+            margin: 0 auto 0.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .marker-value {
+            font-weight: 800;
+            font-size: 1.8rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .marker-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        
+        .scale-labels {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+        
+        .scale-label-card {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(to bottom, var(--mist), white);
+            border-radius: 16px;
+            border-top: 4px solid;
+        }
+        
+        .scale-label-card.critical { border-top-color: var(--alert); }
+        .scale-label-card.viable { border-top-color: var(--warning); }
+        .scale-label-card.thriving { border-top-color: var(--excellent); }
+        
+        .scale-label-score {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        
+        .scale-label-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            color: var(--forest-dark);
+        }
+        
+        .scale-label-desc {
+            color: var(--text-medium);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        /* Visual 7 Markers Explanation */
+        .markers-visual {
+            background: white;
+            padding: 4rem;
+            border-radius: 24px;
+            box-shadow: 0 8px 30px var(--shadow);
+            margin: 3rem 0;
+        }
+        
+        .markers-intro {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .markers-intro h3 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2.2rem;
+            color: var(--forest-dark);
+            margin-bottom: 1rem;
+        }
+        
+        .ecosystem-diagram {
+            max-width: 600px;
+            margin: 3rem auto;
+            position: relative;
+        }
+        
+        .ecosystem-center {
+            width: 180px;
+            height: 180px;
+            background: linear-gradient(135deg, var(--forest-dark), var(--forest-medium));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            color: white;
+            font-weight: 800;
+            font-size: 1.8rem;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(26, 77, 46, 0.3);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .markers-orbit {
+            position: relative;
+            margin-top: -90px;
+            padding-top: 90px;
+        }
+        
+        .marker-bubble {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem 1.75rem;
+            background: white;
+            border-radius: 50px;
+            box-shadow: 0 4px 20px var(--shadow);
+            margin: 1rem;
+            transition: all 0.3s ease;
+            border: 3px solid var(--forest-light);
+        }
+        
+        .marker-bubble:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            border-color: var(--forest-dark);
+        }
+        
+        .marker-bubble-icon {
+            font-size: 2rem;
+        }
+        
+        .marker-bubble-text {
+            font-weight: 700;
+            color: var(--forest-dark);
+            font-size: 1.05rem;
+        }
+        
+        .markers-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .marker-detail-card {
+            padding: 2rem;
+            background: linear-gradient(to bottom, var(--mist), white);
+            border-radius: 16px;
+            border-left: 5px solid var(--forest-light);
+            transition: all 0.3s ease;
+        }
+        
+        .marker-detail-card:hover {
+            transform: translateX(8px);
+            box-shadow: 0 8px 24px var(--shadow);
+        }
+        
+        .marker-detail-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .marker-detail-name {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--forest-dark);
+            margin-bottom: 0.75rem;
+        }
+        
+        .marker-detail-desc {
+            color: var(--text-medium);
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+        
+        .marker-example {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            font-style: italic;
+        }
+        
+        /* Example Landscapes - Visual Comparison */
+        .landscapes-showcase {
+            margin: 3rem 0;
+        }
+        
+        .landscape-comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .landscape-visual-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px var(--shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-top: 8px solid;
+        }
+        
+        .landscape-visual-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+        }
+        
+        .landscape-visual-card.excellent { border-top-color: var(--excellent); }
+        .landscape-visual-card.moderate { border-top-color: var(--warning); }
+        .landscape-visual-card.poor { border-top-color: var(--alert); }
+        
+        .landscape-visual-header {
+            padding: 2.5rem 2rem 1rem;
+            text-align: center;
+        }
+        
+        .landscape-visual-score {
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+        
+        .landscape-visual-card.excellent .landscape-visual-score { color: var(--excellent); }
+        .landscape-visual-card.moderate .landscape-visual-score { color: var(--warning); }
+        .landscape-visual-card.poor .landscape-visual-score { color: var(--alert); }
+        
+        .landscape-visual-status {
+            font-weight: 700;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .landscape-visual-name {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--forest-dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .landscape-visual-location {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .landscape-visual-chart {
+            padding: 2rem;
+            background: linear-gradient(to bottom, var(--mist), white);
+        }
+        
+        .mini-radar {
+            width: 100%;
+            height: 200px;
+        }
+        
+        .landscape-visual-highlights {
+            padding: 2rem;
+        }
+        
+        .visual-highlight {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .visual-highlight-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        
+        /* How It Works - Step by Step */
+        .how-it-works {
+            background: white;
+            padding: 4rem;
+            border-radius: 24px;
+            box-shadow: 0 8px 30px var(--shadow);
+            margin: 3rem 0;
+        }
+        
+        .steps-container {
+            margin-top: 3rem;
+        }
+        
+        .step {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            padding-bottom: 3rem;
+            border-bottom: 2px dashed var(--mist);
+        }
+        
+        .step:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
+        }
+        
+        .step-number-circle {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--forest-light), var(--forest-medium));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            box-shadow: 0 6px 20px rgba(82, 183, 136, 0.3);
+        }
+        
+        .step-content h4 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.8rem;
+            color: var(--forest-dark);
+            margin-bottom: 1rem;
+        }
+        
+        .step-content p {
+            color: var(--text-medium);
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+        
+        .step-example {
+            background: linear-gradient(to right, var(--mist), white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--forest-light);
+            margin-top: 1.5rem;
+        }
+        
+        .step-example-label {
+            font-weight: 700;
+            color: var(--forest-medium);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .step-example-text {
+            color: var(--text-medium);
+            line-height: 1.6;
+        }
+        
+        /* CTA */
+        .cta {
+            background: linear-gradient(135deg, var(--forest-dark), var(--forest-medium));
+            color: white;
+            padding: 4rem 3rem;
+            border-radius: 24px;
+            text-align: center;
+            margin-top: 5rem;
+        }
+        
+        .cta h2 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .cta p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            line-height: 1.7;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: white;
+            color: var(--forest-dark);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(255,255,255,0.3);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 3px solid white;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        @media (max-width: 1024px) {
+            .problem-comparison,
+            .markers-grid,
+            .landscape-comparison-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .scale-labels {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-banner">
+        🌿 <strong>CONCEPT PROTOTYPE:</strong> Demonstrating how FNE monitoring could work for India's landscapes
+    </div>
+
+    <div class="hero">
+        <div class="hero-content">
+            <h1>Is Your Landscape Healthy?</h1>
+            <p class="hero-subtitle">
+                FNE (Functional Natural Ecosystems) is a simple framework to understand if ecosystems are thriving or declining - 
+                like a credit score for nature.
+            </p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- The Problem -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">1</div>
+                <h2 class="section-title">The Problem We're Solving</h2>
+                <p class="section-subtitle">
+                    We can't protect what we can't measure. Right now, we lack a simple way to track ecosystem health.
+                </p>
+            </div>
+
+            <div class="problem-comparison">
+                <div class="comparison-box problem">
+                    <div class="comparison-icon">❌</div>
+                    <div class="comparison-label">Without FNE</div>
+                    <h3 class="comparison-title">Fragmented Information</h3>
+                    <ul class="comparison-list">
+                        <li>"We have 40% forest cover" (But is it healthy?)</li>
+                        <li>"Tiger numbers are up" (But can they move between forests?)</li>
+                        <li>"Streams are polluted" (How bad? Getting better or worse?)</li>
+                        <li>No way to see the whole picture</li>
+                        <li>Can't compare different landscapes</li>
+                        <li>Hard to track if conservation is working</li>
+                    </ul>
+                </div>
+
+                <div class="comparison-box solution">
+                    <div class="comparison-icon">✅</div>
+                    <div class="comparison-label">With FNE</div>
+                    <h3 class="comparison-title">Clear, Unified View</h3>
+                    <ul class="comparison-list">
+                        <li>One score (0-10) everyone can understand</li>
+                        <li>See all aspects: wildlife, water, connectivity, communities</li>
+                        <li>Track trends: Is it getting better or worse?</li>
+                        <li>Compare landscapes: Which needs help most?</li>
+                        <li>Make informed decisions based on data</li>
+                        <li>Measure if our actions are working</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- What is FNE -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">2</div>
+                <h2 class="section-title">What Is FNE?</h2>
+                <p class="section-subtitle">
+                    Every landscape exists somewhere on a scale from "collapsed" to "thriving"
+                </p>
+            </div>
+
+            <div class="fne-scale-visual">
+                <div class="scale-intro">
+                    <h3>Think of it like a credit score for ecosystems</h3>
+                    <p>
+                        Just like your credit score tells you financial health (300-850), 
+                        FNE tells you ecosystem health (0-10). Simple number, deep meaning.
+                    </p>
+                </div>
+
+                <div class="scale-container">
+                    <div class="scale-bar-wrapper">
+                        <div class="scale-bar"></div>
+                        
+                        <!-- Key markers on the scale -->
+                        <div class="scale-marker" style="left: 10%;">
+                            <div class="marker-value" style="color: var(--alert);">0</div>
+                            <div class="marker-label" style="color: var(--alert);">Collapsed</div>
+                        </div>
+                        
+                        <div class="scale-marker" style="left: 30%;">
+                            <div class="marker-dot" style="border-color: var(--alert);"></div>
+                            <div class="marker-value" style="color: var(--alert);">3.0</div>
+                            <div class="marker-label" style="color: var(--text-medium);">Critical<br>Threshold</div>
+                        </div>
+                        
+                        <div class="scale-marker" style="left: 62%;">
+                            <div style="font-size: 2rem; margin-bottom: 0.5rem;">👆</div>
+                            <div class="marker-value" style="color: var(--warning);">6.2</div>
+                            <div class="marker-label" style="color: var(--warning);">Example:<br>Kodagu</div>
+                        </div>
+                        
+                        <div class="scale-marker" style="left: 80%;">
+                            <div class="marker-dot" style="border-color: var(--success);"></div>
+                            <div class="marker-value" style="color: var(--success);">8.0</div>
+                            <div class="marker-label" style="color: var(--text-medium);">Best Current<br>Example</div>
+                        </div>
+                        
+                        <div class="scale-marker" style="left: 95%;">
+                            <div class="marker-value" style="color: var(--excellent);">10</div>
+                            <div class="marker-label" style="color: var(--excellent);">Thriving</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scale-labels">
+                    <div class="scale-label-card critical">
+                        <div class="scale-label-score" style="color: var(--alert);">0-3</div>
+                        <div class="scale-label-title">Critical / Collapsed</div>
+                        <p class="scale-label-desc">
+                            Ecosystem can't recover on its own. Most species gone, processes broken. 
+                            Needs intensive restoration or may be lost forever.
+                        </p>
+                    </div>
+                    
+                    <div class="scale-label-card viable">
+                        <div class="scale-label-score" style="color: var(--warning);">3-7</div>
+                        <div class="scale-label-title">Degraded but Viable</div>
+                        <p class="scale-label-desc">
+                            Ecosystem still functioning but under stress. Some species declining, 
+                            connectivity breaking. Can recover with action.
+                        </p>
+                    </div>
+                    
+                    <div class="scale-label-card thriving">
+                        <div class="scale-label-score" style="color: var(--excellent);">7-10</div>
+                        <div class="scale-label-title">Healthy / Thriving</div>
+                        <p class="scale-label-desc">
+                            All key species present, processes working, communities thriving. 
+                            Resilient to shocks. Gold standard to maintain and learn from.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- The 7 Markers -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">3</div>
+                <h2 class="section-title">The 7 Markers of Ecosystem Health</h2>
+                <p class="section-subtitle">
+                    FNE looks at the whole system through 7 interconnected lenses
+                </p>
+            </div>
+
+            <div class="markers-visual">
+                <div class="markers-intro">
+                    <h3>All Seven Must Work Together</h3>
+                    <p style="font-size: 1.1rem; color: var(--text-medium); max-width: 700px; margin: 1rem auto 0;">
+                        Like a healthy body needs a strong heart, lungs, brain, and more - 
+                        a healthy ecosystem needs all these elements functioning together.
+                    </p>
+                </div>
+
+                <div class="ecosystem-diagram">
+                    <div class="ecosystem-center">
+                        <div>Healthy<br>Ecosystem</div>
+                    </div>
+                    <div class="markers-orbit" style="text-align: center;">
+                        <div class="marker-bubble">
+                            <span class="marker-bubble-icon">🌱</span>
+                            <span class="marker-bubble-text">Biodiversity</span>
+                        </div>
+                        <div class="marker-bubble">
+                            <span class="marker-bubble-icon">🪨</span>
+                            <span class="marker-bubble-text">Soil & Water</span>
+                        </div>
+                        <div class="marker-bubble">
+                            <span class="marker-bubble-icon">🌉</span>
+                            <span class="marker-bubble-text">Connectivity</span>
+                        </div>
+                        <div class="marker-bubble">
+                            <span class="marker-bubble-icon">💪</span>
+                            <span class="marker-bubble-text">Vitality</span>
+                        </div>
+                        <div class="marker-bubble">
+                            <span class="marker-bubble-icon">🌡️</span>
+                            <span class="marker-bubble-text">Resilience</span>
+                        </div>
+                        <div class="marker-bubble">
+                            <span class="marker-bubble-icon">🌊</span>
+                            <span class="marker-bubble-text">Benefits</span>
+                        </div>
+                        <div class="marker-bubble">
+                            <span class="marker-bubble-icon">🤝</span>
+                            <span class="marker-bubble-text">Community</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="markers-grid">
+                    <div class="marker-detail-card">
+                        <div class="marker-detail-icon">🌱</div>
+                        <div class="marker-detail-name">Wild Biodiversity</div>
+                        <p class="marker-detail-desc">
+                            Are native species present and thriving? From tigers to tiny insects, 
+                            each plays a role in keeping the system healthy.
+                        </p>
+                        <p class="marker-example">
+                            Example: Presence of lion-tailed macaques indicates intact rainforest
+                        </p>
+                    </div>
+
+                    <div class="marker-detail-card">
+                        <div class="marker-detail-icon">🪨</div>
+                        <div class="marker-detail-name">Abiotic Integrity</div>
+                        <p class="marker-detail-desc">
+                            Is the physical foundation healthy? Clean water, fertile soil, 
+                            unpolluted air - these support all life.
+                        </p>
+                        <p class="marker-example">
+                            Example: Clear perennial streams with natural flow patterns
+                        </p>
+                    </div>
+
+                    <div class="marker-detail-card">
+                        <div class="marker-detail-icon">🌉</div>
+                        <div class="marker-detail-name">Ecological Connectivity</div>
+                        <p class="marker-detail-desc">
+                            Can wildlife move freely? Connected habitats allow species to find 
+                            food, mates, and adapt to changes.
+                        </p>
+                        <p class="marker-example">
+                            Example: Elephants can travel safely between forest patches
+                        </p>
+                    </div>
+
+                    <div class="marker-detail-card">
+                        <div class="marker-detail-icon">💪</div>
+                        <div class="marker-detail-name">Ecosystem Vigor</div>
+                        <p class="marker-detail-desc">
+                            Is the ecosystem productive and well-organized? Healthy forests 
+                            grow vigorously with multiple layers and age classes.
+                        </p>
+                        <p class="marker-example">
+                            Example: Dense canopy with diverse understory vegetation
+                        </p>
+                    </div>
+
+                    <div class="marker-detail-card">
+                        <div class="marker-detail-icon">🌡️</div>
+                        <div class="marker-detail-name">Climate Resilience</div>
+                        <p class="marker-detail-desc">
+                            Can it bounce back from shocks? Resilient ecosystems recover from 
+                            droughts, fires, and storms.
+                        </p>
+                        <p class="marker-example">
+                            Example: Forest regrows naturally after natural disturbances
+                        </p>
+                    </div>
+
+                    <div class="marker-detail-card">
+                        <div class="marker-detail-icon">🌊</div>
+                        <div class="marker-detail-name">Ecosystem Services</div>
+                        <p class="marker-detail-desc">
+                            Does nature provide clean water, food, climate regulation, and 
+                            spiritual value sustainably?
+                        </p>
+                        <p class="marker-example">
+                            Example: Forests provide year-round water to downstream communities
+                        </p>
+                    </div>
+
+                    <div class="marker-detail-card">
+                        <div class="marker-detail-icon">🤝</div>
+                        <div class="marker-detail-name">Community-Nature Reciprocity</div>
+                        <p class="marker-detail-desc">
+                            Do communities and nature support each other? Strong traditional 
+                            practices and fair benefit-sharing strengthen both.
+                        </p>
+                        <p class="marker-example">
+                            Example: Coffee growers maintain shade trees for biodiversity
+                        </p>
+                    </div>
+
+                    <div class="marker-detail-card" style="grid-column: 1 / -1; background: linear-gradient(to right, #fff3cd, white); border-left-color: var(--warning);">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div style="font-size: 2rem;">💡</div>
+                            <div>
+                                <div style="font-weight: 700; color: var(--forest-dark); margin-bottom: 0.5rem;">Why Seven Markers?</div>
+                                <div style="color: var(--text-medium);">
+                                    Each marker captures a different aspect of health. A landscape might score high on biodiversity 
+                                    but low on connectivity - which tells us exactly what needs attention. Together, they give 
+                                    the complete picture.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real Examples -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">4</div>
+                <h2 class="section-title">See It In Action</h2>
+                <p class="section-subtitle">
+                    Three real landscapes showing the range: excellent, moderate, and poor health
+                </p>
+            </div>
+
+            <div class="landscapes-showcase">
+                <div class="landscape-comparison-grid">
+                    <!-- Agumbe - Excellent -->
+                    <div class="landscape-visual-card excellent" onclick="alert('Agumbe Rainforest: One of India\'s most pristine rainforests. 600+ plant species, intact wildlife populations including King Cobras. Strong community conservation ethic. Shows what \'excellent\' looks like.')">
+                        <div class="landscape-visual-header">
+                            <div class="landscape-visual-score">8.3</div>
+                            <div class="landscape-visual-status" style="color: var(--excellent);">EXCELLENT</div>
+                            <div class="landscape-visual-name">Agumbe Rainforest</div>
+                            <div class="landscape-visual-location">Karnataka • Western Ghats</div>
+                        </div>
+                        <div class="landscape-visual-chart">
+                            <svg class="mini-radar" viewBox="0 0 200 200">
+                                <circle cx="100" cy="100" r="80" fill="none" stroke="#f1faee" stroke-width="1"/>
+                                <circle cx="100" cy="100" r="60" fill="none" stroke="#f1faee" stroke-width="1"/>
+                                <circle cx="100" cy="100" r="40" fill="none" stroke="#f1faee" stroke-width="1"/>
+                                <polygon points="100,25 155,50 155,150 100,175 45,150 45,50 130,40" 
+                                         fill="rgba(45, 106, 79, 0.2)" 
+                                         stroke="#2d6a4f" 
+                                         stroke-width="3"/>
+                            </svg>
+                        </div>
+                        <div class="landscape-visual-highlights">
+                            <div class="visual-highlight">
+                                <span class="visual-highlight-icon">✅</span>
+                                <span>Pristine rainforest with complete species assemblages</span>
+                            </div>
+                            <div class="visual-highlight">
+                                <span class="visual-highlight-icon">✅</span>
+                                <span>Strong local conservation traditions</span>
+                            </div>
+                            <div class="visual-highlight">
+                                <span class="visual-highlight-icon">⚠️</span>
+                                <span>Tourism pressure increasing</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kodagu - Moderate -->
+                    <div class="landscape-visual-card moderate" onclick="alert('Kodagu Coffee Region: Working landscape with shade coffee preserving biodiversity (7.8/10). BUT connectivity breaking down (4.1/10) and human-wildlife conflict rising. Shows both potential and challenges of agricultural landscapes.')">
+                        <div class="landscape-visual-header">
+                            <div class="landscape-visual-score">6.2</div>
+                            <div class="landscape-visual-status" style="color: var(--warning);">MODERATE</div>
+                            <div class="landscape-visual-name">Kodagu Coffee Region</div>
+                            <div class="landscape-visual-location">Karnataka • Western Ghats</div>
+                        </div>
+                        <div class="landscape-visual-chart">
+                            <svg class="mini-radar" viewBox="0 0 200 200">
+                                <circle cx="100" cy="100" r="80" fill="none" stroke="#f1faee" stroke-width="1"/>
+                                <circle cx="100" cy="100" r="60" fill="none" stroke="#f1faee" stroke-width="1"/>
+                                <circle cx="100" cy="100" r="40" fill="none" stroke="#f1faee" stroke-width="1"/>
+                                <polygon points="100,35 140,60 140,140 100,160 60,140 60,60 125,70" 
+                                         fill="rgba(247, 127, 0, 0.2)" 
+                                         stroke="#f77f00" 
+                                         stroke-width="3"/>
+                            </svg>
+                        </div>
+                        <div class="landscape-visual-highlights">
+                            <div class="visual-highlight">
+                                <span class="visual-highlight-icon">✅</span>
+                                <span>Shade coffee maintains 85% of forest biodiversity</span>
+                            </div>
+                            <div class="visual-highlight">
+                                <span class="visual-highlight-icon">⚠️</span>
+                                <span>Wildlife corridors fragmenting rapidly</span>
+                            </div>
+                            <div class="visual-highlight">
+                                <span class="visual-highlight-icon">🚨</span>
+                                <span>Proposed highway threatens critical areas</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bannerghatta - Poor -->
+                    <div class="landscape-visual-card poor" onclick="alert('Bannerghatta Periphery: Severely degraded by urbanization. Connectivity at 2.1/10 (critical), water sources polluted. BUT still has restoration potential with urgent action. Shows what happens without intervention.')">
+                        <div class="landscape-visual-header">
+                            <div class="landscape-visual-score">3.8</div>
+                            <div class="landscape-visual-status" style="color: var(--alert);">POOR</div>
+                            <div class="landscape-visual-name">Bannerghatta Periphery</div>
+                            <div class="landscape-visual-location">Karnataka • Urban Interface</div>
+                        </div>
+                        <div class="landscape-visual-chart">
+                            <svg class="mini-radar" viewBox="0 0 200 200">
+                                <circle cx="100" cy="100" r="80" fill="none" stroke="#f1faee" stroke-width="1"/>
+                                <circle cx="100" cy="100" r="60" fill="none" stroke="#f1faee" stroke-width="1"/>
+                                <circle cx="100" cy="100" r="40" fill="none" stroke="#f1faee" stroke-width="1"/>
+                                <polygon points="100,70 115,80 115,120 100,125 85,120 85,80 108,85" 
+                                         fill="rgba(214, 40, 40, 0.2)" 
+                                         stroke="#d62828" 
+                                         stroke-width="3"/>
+                            </svg>
+                        </div>
+                        <div class="landscape-visual-highlights">
+                            <div class="visual-highlight">
+                                <span class="visual-highlight-icon">🚨</span>
+                                <span>Severe fragmentation from rapid urbanization</span>
+                            </div>
+                            <div class="visual-highlight">
+                                <span class="visual-highlight-icon">🚨</span>
+                                <span>Connectivity critically broken (2.1/10)</span>
+                            </div>
+                            <div class="visual-highlight">
+                                <span class="visual-highlight-icon">💡</span>
+                                <span>High restoration potential with intervention</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- How It Works -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">5</div>
+                <h2 class="section-title">How FNE Monitoring Works</h2>
+                <p class="section-subtitle">
+                    From data collection to actionable insights
+                </p>
+            </div>
+
+            <div class="how-it-works">
+                <div class="steps-container">
+                    <div class="step">
+                        <div class="step-number-circle">1</div>
+                        <div class="step-content">
+                            <h4>Collect Multiple Data Sources</h4>
+                            <p>
+                                We combine satellite imagery, field surveys, citizen science (like eBird), 
+                                community knowledge, and government data. Multiple lines of evidence 
+                                build a complete picture.
+                            </p>
+                            <div class="step-example">
+                                <div class="step-example-label">Example Data Sources:</div>
+                                <div class="step-example-text">
+                                    Satellite: Forest cover changes • Field: Stream water quality tests • 
+                                    Citizen Science: 250+ bird species documented on eBird • 
+                                    Community: Traditional knowledge of elephant migration routes
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number-circle">2</div>
+                        <div class="step-content">
+                            <h4>Score Each of the 7 Markers</h4>
+                            <p>
+                                Every marker gets a score from 1-10 by comparing current conditions to 
+                                three reference points: ecological potential (10), best current example (8), 
+                                and minimum viable (3).
+                            </p>
+                            <div class="step-example">
+                                <div class="step-example-label">Example - Biodiversity Marker:</div>
+                                <div class="step-example-text">
+                                    Kodagu has 400+ plant species (vs 800+ potential) ✓ Most forest birds present 
+                                    ✓ Apex predators rare ⚠️ Some invasives spreading → Score: 7.8/10 (Good)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number-circle">3</div>
+                        <div class="step-content">
+                            <h4>Calculate Overall FNE Score</h4>
+                            <p>
+                                The seven marker scores are combined into one overall FNE score. 
+                                This gives you the big picture at a glance, while you can still 
+                                drill down into individual markers.
+                            </p>
+                            <div class="step-example">
+                                <div class="step-example-label">Example - Kodagu Overall:</div>
+                                <div class="step-example-text">
+                                    Biodiversity (7.8) + Abiotic (4.8) + Connectivity (4.1) + Vigor (6.5) + 
+                                    Resilience (6.0) + Services (5.5) + Reciprocity (7.5) = FNE Score: 6.2/10
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number-circle">4</div>
+                        <div class="step-content">
+                            <h4>Track Changes Over Time</h4>
+                            <p>
+                                Regular updates (monthly or quarterly) let you see trends. Is the score 
+                                improving or declining? Which markers are changing? This tells you if 
+                                conservation actions are working.
+                            </p>
+                            <div class="step-example">
+                                <div class="step-example-label">Example Trend:</div>
+                                <div class="step-example-text">
+                                    Kodagu FNE over 12 months: 6.5 → 6.3 → 6.2 (declining) driven by 
+                                    Connectivity dropping from 5.1 to 4.1. Alert: corridor degradation accelerating.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number-circle">5</div>
+                        <div class="step-content">
+                            <h4>Get Automated Alerts & Recommendations</h4>
+                            <p>
+                                The system monitors news, policies, and environmental changes. When threats 
+                                emerge (like highway proposals or conflict spikes), you get alerts with 
+                                specific actions you can take.
+                            </p>
+                            <div class="step-example">
+                                <div class="step-example-label">Example Alert:</div>
+                                <div class="step-example-text">
+                                    🚨 URGENT: Highway proposal threatens Corridor 3. Public comment deadline: 
+                                    Jan 31. Projected impact: Connectivity -0.5 to -1.0. 
+                                    [Action: Submit comment using template]
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="cta">
+            <h2>Ready to Build This?</h2>
+            <p>
+                This prototype shows what's possible. With proper implementation, we can create 
+                a powerful tool for tracking and improving ecosystem health across India's landscapes.
+            </p>
+            <div class="cta-buttons">
+                <button class="btn btn-primary" onclick="alert('Would open discussion/contact form')">
+                    Let's Discuss Next Steps
+                </button>
+                <button class="btn btn-secondary" onclick="alert('Would download full framework document')">
+                    Download Framework Details
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href'))?.scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Add subtle animations on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(30px)';
+            section.style.transition = 'all 0.6s ease-out';
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
